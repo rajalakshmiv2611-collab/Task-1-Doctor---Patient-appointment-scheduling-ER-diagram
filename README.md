@@ -1,40 +1,64 @@
-# 🏥 Appointment Booking System
+Table users {
+  id int [pk, increment]
+  name varchar
+  email varchar [unique]
+  password varchar
+  role varchar  // ADMIN | DOCTOR | PATIENT
+  created_at timestamp
+}
 
-A backend system for managing doctor appointments, availability, scheduling types, and patient bookings.
+Table doctors {
+  id int [pk, increment]
+  user_id int [ref: > users.id]
+  specialization varchar
+  experience_years int
+  consultation_fee decimal
+}
 
-## 🚀 Project Overview
+Table patients {
+  id int [pk, increment]
+  user_id int [ref: > users.id]
+  age int
+  gender varchar
+  phone varchar
+}
 
-The Appointment Booking System is designed to:
+Table schedule_types {
+  id int [pk, increment]
+  name varchar  // Wave | Stream
+}
 
-- Manage user authentication (Sign-up / Sign-in)
-- Allow doctors to define availability
-- Enable patients to book appointments
-- Support family bookings (multiple patients per appointment)
-- Handle cancellations and rescheduling
-- Manage doctor leaves
-- Support different scheduling types (Wave & Stream)
-  
-## 🏗️ ER Diagram
+Table availability {
+  id int [pk, increment]
+  doctor_id int [ref: > doctors.id]
+  date date
+  start_time time
+  end_time time
+  max_patients int
+  schedule_type_id int [ref: > schedule_types.id]
+}
 
-The database design includes the following main entities:
+Table doctor_leaves {
+  id int [pk, increment]
+  doctor_id int [ref: > doctors.id]
+  start_date date
+  end_date date
+  reason varchar
+}
 
-- Users
-- Doctors
-- Patients
-- Availability
-- Appointments
-- Appointment Patients (Family booking)
-- Doctor Leaves
-- Schedule Types
+Table appointments {
+  id int [pk, increment]
+  doctor_id int [ref: > doctors.id]
+  booking_user_id int [ref: > users.id]
+  appointment_date date
+  appointment_time time
+  status varchar  // BOOKED | CANCELLED | RESCHEDULED
+  schedule_type_id int [ref: > schedule_types.id]
+  created_at timestamp
+}
 
-### 🔗 Relationship Summary
-
-- One User → One Doctor or Patient
-- One Doctor → Many Availabilities
-- One Doctor → Many Appointments
-- One Appointment → Multiple Patients
-- One Schedule Type → Many Appointments
-
-## 🛠 Tools Used:
-### dbdiagram.io - ER Diagram design
-
+Table appointment_patients {
+  id int [pk, increment]
+  appointment_id int [ref: > appointments.id]
+  patient_id int [ref: > patients.id]
+}
